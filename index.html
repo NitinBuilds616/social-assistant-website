@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Social Assistant - A smarter way to understand and manage your social media presence.">
+<title>Social Assistant | Your Social World, Simplified</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #080b1b;
+    color: white;
+    line-height: 1.6;
+}
+
+header {
+    padding: 22px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #ffffff15;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.logo span {
+    color: #9b83ff;
+}
+
+nav a {
+    color: #d0d0e0;
+    text-decoration: none;
+    margin-left: 25px;
+    font-size: 14px;
+}
+
+.hero {
+    min-height: 570px;
+    padding: 110px 8%;
+    text-align: center;
+    background:
+      radial-gradient(ellipse at 50% 0%, #47318b80, transparent 60%),
+      #080b1b;
+}
+
+.tag {
+    display: inline-block;
+    padding: 7px 16px;
+    border: 1px solid #9b83ff70;
+    border-radius: 30px;
+    color: #c7baff;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+h1 {
+    font-size: clamp(42px, 7vw, 76px);
+    line-height: 1.1;
+    letter-spacing: -3px;
+    max-width: 850px;
+    margin: auto;
+}
+
+.gradient {
+    background: linear-gradient(90deg, #a78bfa, #60a5fa);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hero p {
+    max-width: 600px;
+    margin: 25px auto;
+    color: #b8bdd0;
+    font-size: 17px;
+}
+
+.button {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 13px 27px;
+    background: linear-gradient(100deg, #7657ed, #3979e9);
+    border-radius: 12px;
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+section {
+    padding: 75px 8%;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 35px;
+    margin-bottom: 15px;
+}
+
+.section-description {
+    text-align: center;
+    color: #aeb4c9;
+    max-width: 650px;
+    margin: 0 auto 45px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 22px;
+}
+
+.card {
+    background: #ffffff09;
+    border: 1px solid #ffffff18;
+    border-radius: 20px;
+    padding: 30px;
+    transition: 0.25s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    border-color: #9b83ff;
+}
+
+.card h3 {
+    font-size: 21px;
+    margin: 12px 0;
+}
+
+.card p {
+    color: #aeb4c9;
+    font-size: 14px;
+}
+
+.icon {
+    font-size: 35px;
+}
+
+.about {
+    background: #ffffff06;
+}
+
+.notice {
+    max-width: 850px;
+    margin: auto;
+    padding: 25px;
+    border: 1px solid #9b83ff55;
+    background: #8b5cf610;
+    border-radius: 18px;
+    color: #c6c9dc;
+}
+
+footer {
+    padding: 35px 8%;
+    text-align: center;
+    border-top: 1px solid #ffffff15;
+    color: #9299b0;
+    font-size: 13px;
+}
+
+footer a {
+    color: #b9a7ff;
+    text-decoration: none;
+    margin: 0 10px;
+}
+
+@media(max-width:600px) {
+    header {
+        padding: 18px 5%;
+    }
+    nav a {
+        margin-left: 10px;
+        font-size: 12px;
+    }
+    .hero {
+        padding: 85px 6%;
+    }
+    section {
+        padding: 60px 6%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Social<span>Assistant</span></div>
+    <nav>
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+    </nav>
+</header>
+
+<main>
+<section class="hero">
+    <div class="tag">A smarter social experience</div>
+
+    <h1>
+        Your Social World,
+        <span class="gradient">Simplified.</span>
+    </h1>
+
+    <p>
+        Social Assistant is being built to bring your social media
+        presence into one simple, modern and easy-to-use experience.
+    </p>
+
+    <a href="#features" class="button">Explore Social Assistant</a>
+</section>
+
+<section id="features">
+    <h2 class="section-title">One Place. Multiple Platforms.</h2>
+
+    <p class="section-description">
+        Our initial focus is on helping users understand their
+        social media presence across these platforms.
+    </p>
+
+    <div class="cards">
+        <div class="card">
+            <div class="icon">📸</div>
+            <h3>Instagram</h3>
+            <p>Explore your Instagram presence and available public account insights.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">🔵</div>
+            <h3>Facebook</h3>
+            <p>A dedicated space for Facebook account insights and public information.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">▶️</div>
+            <h3>YouTube</h3>
+            <p>Explore available YouTube channel information and statistics.</p>
+        </div>
+    </div>
+</section>
+
+<section class="about" id="about">
+    <h2 class="section-title">About Social Assistant</h2>
+
+    <p class="section-description">
+        Our goal is to make social media information easier to
+        understand through a clean and user-friendly experience.
+    </p>
+
+    <div class="notice">
+        <strong>Privacy matters.</strong>
+        <p>
+            Social Assistant is designed around publicly available
+            social media information and account access authorized
+            by the user. We do not intend to access private messages
+            or private information.
+        </p>
+    </div>
+</section>
+</main>
+
+<footer id="contact">
+    <p>© 2026 Social Assistant. All rights reserved.</p>
+    <p style="margin-top:12px">
+        <a href="privacy.html">Privacy Policy</a>
+    </p>
+    <p style="margin-top:10px">Built with care for a smarter social experience.</p>
+</footer>
+
+</body>
+</html>
