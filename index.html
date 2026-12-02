@@ -136,7 +136,7 @@ section {
 
 .card h3 {
     font-size: 21px;
-    margin: 12px 0;
+    margin: 16px 0 12px;
 }
 
 .card p {
@@ -145,7 +145,38 @@ section {
 }
 
 .icon {
-    font-size: 35px;
+    width: 62px;
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 17px;
+    background: #ffffff0c;
+    border: 1px solid #ffffff20;
+}
+
+.icon img {
+    width: 39px;
+    height: 39px;
+    object-fit: contain;
+}
+
+.instagram .icon {
+    background: #e1306c20;
+    border-color: #e1306c65;
+    box-shadow: 0 0 22px #e1306c20;
+}
+
+.facebook .icon {
+    background: #1877f220;
+    border-color: #1877f265;
+    box-shadow: 0 0 22px #1877f220;
+}
+
+.youtube .icon {
+    background: #ff000020;
+    border-color: #ff000065;
+    box-shadow: 0 0 22px #ff000020;
 }
 
 .about {
@@ -231,23 +262,34 @@ footer a {
     </p>
 
     <div class="cards">
-        <div class="card">
-            <div class="icon">📸</div>
+
+        <div class="card instagram">
+            <div class="icon">
+                <img src="https://cdn.simpleicons.org/instagram/E4405F"
+                     alt="Instagram logo">
+            </div>
             <h3>Instagram</h3>
             <p>Explore your Instagram presence and available public account insights.</p>
         </div>
 
-        <div class="card">
-            <div class="icon">🔵</div>
+        <div class="card facebook">
+            <div class="icon">
+                <img src="https://cdn.simpleicons.org/facebook/1877F2"
+                     alt="Facebook logo">
+            </div>
             <h3>Facebook</h3>
             <p>A dedicated space for Facebook account insights and public information.</p>
         </div>
 
-        <div class="card">
-            <div class="icon">▶️</div>
+        <div class="card youtube">
+            <div class="icon">
+                <img src="https://cdn.simpleicons.org/youtube/FF0000"
+                     alt="YouTube logo">
+            </div>
             <h3>YouTube</h3>
             <p>Explore available YouTube channel information and statistics.</p>
         </div>
+
     </div>
 </section>
 
