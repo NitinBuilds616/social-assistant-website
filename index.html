@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="google-site-verification" content="1AHwmIL2Rsqm5FRhsbNSqohooQpn4H3Go3JobnlB4M0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080817">
+<meta name="description" content="Social Assistant - A smarter way to understand and manage your social media presence.">
+
+<title>Social Assistant | Your Social World, Simplified</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<style>
+:root {
+    --bg: #080817;
+    --purple: #9875ff;
+    --blue: #5797ff;
+    --text: #ffffff;
+    --muted: #a9acc5;
+    --glass: rgba(255,255,255,0.055);
+    --border: rgba(255,255,255,0.12);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -2;
+    background:
+        radial-gradient(circle at 15% 15%, #6039a52c, transparent 32%),
+        radial-gradient(circle at 85% 40%, #1559a52a, transparent 35%),
+        radial-gradient(circle at 50% 90%, #7333a51c, transparent 35%);
+}
+
+/* Animated background */
+
+.ambient {
+    position: fixed;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    filter: blur(110px);
+    opacity: 0.18;
+    pointer-events: none;
+    z-index: -1;
+    animation: float 12s ease-in-out infinite alternate;
+}
+
+.ambient.one {
+    background: #8855ff;
+    top: -180px;
+    left: -150px;
+}
+
+.ambient.two {
+    background: #247dff;
+    right: -180px;
+    top: 35%;
+    animation-delay: -5s;
+}
+
+@keyframes float {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(90px, 65px) scale(1.25); }
+}
+
+/* Header */
+
+header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 100;
+    padding: 19px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(8,8,23,0.72);
+    backdrop-filter: blur(22px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: -1.2px;
+    text-decoration: none;
+    color: white;
+}
+
+.logo span {
+    background: linear-gradient(90deg, #b69aff, #64aaff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+nav a {
+    color: #c7c7db;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: white;
+}
+
+.nav-cta {
+    padding: 9px 17px;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #7853e9, #397eea);
+    color: white;
+}
+
+/* Hero */
+
+.hero {
+    isolation: isolate;
+    background-image: url("https://blaze-media-uploads-for-dev.s3.us-west-1.amazonaws.com/young_woman_working_late_at_night_using_laptop_and-5056b44a825ce18f2912.jpg");
+    background-size: cover;
+    background-position: center 45%;
+    background-repeat: no-repeat;
+    min-height: 790px;
+    padding: 185px 8% 110px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    width: 650px;
+    height: 450px;
+    top: 90px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse, #7952d72b, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(8,8,23,0.72) 0%, rgba(8,8,23,0.58) 48%, rgba(8,8,23,0.92) 100%),
+                linear-gradient(90deg, rgba(8,8,23,0.58), rgba(8,8,23,0.18), rgba(8,8,23,0.58));
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.tag {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 17px;
+    border: 1px solid #a78bfa55;
+    border-radius: 40px;
+    color: #d2c3ff;
+    background: #8b5cf615;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 30px;
+    animation: fadeUp 0.9s both;
+}
+
+.tag::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: #9b7aff;
+    border-radius: 50%;
+    box-shadow: 0 0 12px #a78bfa;
+}
+
+h1 {
+    position: relative;
+    max-width: 950px;
+    font-size: clamp(45px, 7.5vw, 88px);
+    line-height: 1.08;
+    letter-spacing: -5px;
+    font-weight: 900;
+    animation: fadeUp 1s 0.12s both;
+}
+
+.gradient {
+    background: linear-gradient(100deg, #c4aaff 5%, #8d79ff 45%, #61b2ff 95%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gradientMove 5s linear infinite;
+}
+
+@keyframes gradientMove {
+    to { background-position: 200% center; }
+}
+
+.hero p {
+    position: relative;
+    max-width: 650px;
+    color: var(--muted);
+    font-size: 16px;
+    margin: 27px auto;
+    animation: fadeUp 1s 0.25s both;
+}
+
+.hero-actions {
+    position: relative;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 13px;
+    animation: fadeUp 1s 0.4s both;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 25px;
+    border-radius: 12px;
+    background: linear-gradient(110deg, #8059ed, #367de9);
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 8px 35px #7049e544;
+    transition: 0.35s;
+}
+
+.button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 40px #7049e577;
+}
+
+.button.secondary {
+    background: rgba(255,255,255,0.055);
+    border: 1px solid var(--border);
+    box-shadow: none;
+}
+
+.button.secondary:hover {
+    background: rgba(255,255,255,0.11);
+}
+
+/* Small floating platform strip */
+
+.platform-strip {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    margin-top: 65px;
+    color: #aeb0c9;
+    font-size: 12px;
+    font-weight: 600;
+    animation: fadeUp 1s 0.6s both;
+}
+
+.platform-strip span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.platform-strip img {
+    width: 18px;
+    height: 18px;
+}
+
+/* Sections */
+
+section {
+    padding: 100px 8%;
+    position: relative;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 55px;
+}
+
+.eyebrow {
+    color: #aa91ff;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.section-title {
+    font-size: clamp(29px, 4vw, 43px);
+    line-height: 1.2;
+    letter-spacing: -1.8px;
+    font-weight: 800;
+}
+
+.section-description {
+    max-width: 620px;
+    margin: 17px auto 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* Platform cards */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    perspective: 1000px;
+}
+
+.card {
+    --glow: #8b5cf6;
+    position: relative;
+    padding: 34px 30px;
+    min-height: 290px;
+    overflow: hidden;
+    border-radius: 23px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.085), rgba(255,255,255,0.025));
+    border: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    transform-style: preserve-3d;
+}
+
+.card::before {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    background: var(--glow);
+    filter: blur(95px);
+    opacity: 0.12;
+    top: -130px;
+    right: -100px;
+    transition: 0.4s;
+}
+
+.card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(120deg, transparent 20%, rgba(255,255,255,0.07), transparent 70%);
+    transform: translateX(-120%);
+    transition: 0.8s;
+    pointer-events: none;
+}
+
+.card:hover {
+    transform: translateY(-10px) rotateX(2deg);
+    border-color: color-mix(in srgb, var(--glow) 65%, white);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 35px color-mix(in srgb, var(--glow) 18%, transparent);
+}
+
+.card:hover::before {
+    opacity: 0.28;
+}
+
+.card:hover::after {
+    transform: translateX(120%);
+}
+
+.instagram { --glow: #e4405f; }
+.facebook { --glow: #1877f2; }
+.youtube { --glow: #ff3030; }
+
+.icon {
+    position: relative;
+    z-index: 1;
+    width: 67px;
+    height: 67px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 19px;
+    background: color-mix(in srgb, var(--glow) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--glow) 45%, transparent);
+    box-shadow: 0 0 30px color-mix(in srgb, var(--glow) 17%, transparent);
+    transition: 0.4s;
+}
+
+.card:hover .icon {
+    transform: translateY(-4px) scale(1.08) rotate(-5deg);
+}
+
+.icon img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+}
+
+.card h3 {
+    position: relative;
+    z-index: 1;
+    font-size: 22px;
+    margin: 24px 0 10px;
+    letter-spacing: -0.5px;
+}
+
+.card p {
+    position: relative;
+    z-index: 1;
+    color: #aeb2ca;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.card-label {
+    display: inline-block;
+    position: relative;
+    z-index: 1;
+    margin-top: 22px;
+    color: #c7b8ff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+/* YouTube connection */
+
+.youtube-connect-button {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 22px;
+    padding: 11px 17px;
+    border: 1px solid rgba(255, 80, 80, 0.55);
+    border-radius: 11px;
+    background: linear-gradient(110deg, #e62117, #ff4545);
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 7px 24px rgba(230, 33, 23, 0.22);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.youtube-connect-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(230, 33, 23, 0.34);
+}
+
+.youtube-connect-button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+    transform: none;
+}
+
+.youtube-status {
+    position: relative;
+    z-index: 1;
+    margin-top: 12px;
+    color: #c6c9dc;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.youtube-channel {
+    position: relative;
+    z-index: 1;
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 12px;
+    background: rgba(0,0,0,0.22);
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.youtube-channel strong {
+    color: #fff;
+}
+
+
+/* YouTube analytics dashboard */
+#youtubeDashboard[hidden] { display: none !important; }
+.youtube-dashboard { padding-top: 70px; }
+.dashboard-shell { max-width: 1180px; margin: 0 auto; }
+.dashboard-top { display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; margin-bottom:28px; }
+.dashboard-kicker { color:#aaa0ff; text-transform:uppercase; letter-spacing:2px; font-size:11px; font-weight:800; }
+.dashboard-title { font-size:clamp(28px,4vw,40px); letter-spacing:-1.5px; margin-top:5px; }
+.dashboard-subtitle { color:var(--muted); font-size:13px; margin-top:6px; }
+.channel-profile { display:flex; align-items:center; gap:15px; padding:16px 20px; border:1px solid var(--border); border-radius:18px; background:var(--glass); min-width:min(100%,320px); }
+.channel-avatar { width:66px; height:66px; border-radius:50%; object-fit:cover; border:2px solid #9b83ff; background:#24243d; }
+.channel-name { font-size:17px; font-weight:800; overflow-wrap:anywhere; }
+.channel-handle { color:var(--muted); font-size:12px; }
+.dashboard-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.metric-card,.dashboard-panel { border:1px solid var(--border); border-radius:20px; background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025)); backdrop-filter:blur(18px); padding:23px; }
+.metric-label { color:#aeb2ca; font-size:12px; font-weight:600; }
+.metric-value { font-size:clamp(25px,3vw,34px); font-weight:850; letter-spacing:-1px; margin-top:10px; }
+.metric-note { color:#8f96b4; font-size:11px; margin-top:5px; }
+.dashboard-lower { display:grid; grid-template-columns:1.2fr .8fr; gap:18px; margin-top:18px; }
+.panel-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:17px; }
+.panel-heading h3 { font-size:17px; }
+.panel-heading span { color:#a7abc3; font-size:11px; }
+.growth-empty { border:1px dashed #8173b9; border-radius:14px; padding:20px; color:#c2c4d8; font-size:13px; line-height:1.8; background:#8b5cf60b; }
+.video-list { display:grid; gap:12px; }
+.video-row { display:grid; grid-template-columns:112px 1fr; gap:12px; align-items:center; }
+.video-row img { width:112px; aspect-ratio:16/9; object-fit:cover; border-radius:9px; background:#24243d; }
+.video-title { font-size:12px; font-weight:700; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.video-meta { color:#a5aac2; font-size:10px; margin-top:5px; }
+.dashboard-status { color:#9da3bf; font-size:11px; margin-top:18px; }
+@media(max-width:800px){.dashboard-grid{grid-template-columns:1fr 1fr}.dashboard-lower{grid-template-columns:1fr}}
+@media(max-width:520px){.dashboard-grid{grid-template-columns:1fr}.video-row{grid-template-columns:96px 1fr}.video-row img{width:96px}.channel-profile{width:100%}}
+
+/* About */
+
+.about {
+    background: linear-gradient(180deg, transparent, #ffffff05, transparent);
+}
+
+.about-panel {
+    max-width: 950px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 35px;
+    align-items: center;
+    padding: 42px;
+    border: 1px solid var(--border);
+    border-radius: 25px;
+    background: var(--glass);
+    backdrop-filter: blur(18px);
+}
+
+.about-mark {
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: -2px;
+    background: linear-gradient(110deg, #b69aff, #64aaff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.about-panel p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.notice {
+    max-width: 950px;
+    margin: 25px auto 0;
+    padding: 24px 27px;
+    border: 1px solid #9b83ff44;
+    border-radius: 18px;
+    background: #8b5cf610;
+}
+
+.notice strong {
+    color: #d1c3ff;
+    font-size: 14px;
+}
+
+.notice p {
+    color: #b5b8cf;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+/* CTA */
+
+.cta {
+    padding-top: 65px;
+    padding-bottom: 110px;
+}
+
+.cta-panel {
+    max-width: 950px;
+    margin: auto;
+    padding: 65px 25px;
+    text-align: center;
+    border: 1px solid #9875ff55;
+    border-radius: 28px;
+    background:
+        radial-gradient(ellipse at 50% 0%, #8659ef35, transparent 65%),
+        rgba(255,255,255,0.035);
+    overflow: hidden;
+}
+
+.cta-panel h2 {
+    font-size: clamp(28px, 4vw, 42px);
+    letter-spacing: -1.5px;
+}
+
+.cta-panel p {
+    max-width: 560px;
+    margin: 15px auto 25px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* Footer */
+
+footer {
+    padding: 40px 8%;
+    text-align: center;
+    border-top: 1px solid #ffffff12;
+    color: #858aa5;
+    font-size: 12px;
+}
+
+.footer-logo {
+    font-size: 19px;
+    font-weight: 900;
+    margin-bottom: 12px;
+    color: white;
+}
+
+.footer-logo span {
+    color: #a78bfa;
+}
+
+footer a {
+    color: #bba8ff;
+    text-decoration: none;
+    margin: 0 9px;
+}
+
+footer a:hover {
+    color: white;
+}
+
+/* Reveal animations */
+
+.reveal {
+    opacity: 0;
+    transform: translateY(35px);
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(.2,.7,.2,1);
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive */
+
+@media(max-width: 850px) {
+    header { padding: 17px 5%; }
+    nav { gap: 15px; }
+    .cards { grid-template-columns: 1fr 1fr; }
+    .about-panel { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 600px) {
+    header { padding: 15px 5%; }
+    .logo { font-size: 19px; }
+    nav { gap: 11px; }
+    nav a { font-size: 11px; }
+    .nav-cta { padding: 7px 10px; }
+    .hero {
+        min-height: 700px;
+        padding: 150px 6% 75px;
+    }
+    h1 {
+        letter-spacing: -2.8px;
+    }
+    .hero p { font-size: 14px; }
+    .platform-strip { gap: 15px; margin-top: 45px; }
+    section { padding: 75px 6%; }
+    .cards { grid-template-columns: 1fr; }
+    .card { min-height: 260px; }
+    .about-panel { padding: 28px; }
+    .cta-panel { padding: 48px 20px; }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Account, profile setup and platform-selection screens */
+body.dashboard-mode .hero, body.dashboard-mode #features, body.dashboard-mode #about, body.dashboard-mode #contact, body.dashboard-mode footer { display:none !important; }
+body.dashboard-mode main { padding-top: 100px; min-height:100vh; }
+body.dashboard-mode .youtube-dashboard { display:block; padding:25px 8% 80px; }
+body.dashboard-mode .youtube-dashboard[hidden] { display:none !important; }
+.auth-actions { display:flex; align-items:center; gap:10px; }
+.auth-nav-btn { border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#fff; padding:9px 15px; border-radius:10px; font:600 12px Inter,sans-serif; cursor:pointer; }
+.auth-nav-btn.primary { border:0; background:linear-gradient(110deg,#7853e9,#397eea); }
+.account-chip { display:flex; align-items:center; gap:9px; color:#fff; font-size:12px; }
+.account-chip .mini-avatar { width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#292447;border:1px solid #a78bfa;font-size:17px; }
+.flow-screen[hidden] { display:none !important; }
+.flow-screen { position:fixed; inset:0; z-index:500; overflow:auto; padding:100px 18px 35px; background:rgba(7,7,22,.97); backdrop-filter:blur(24px); }
+.flow-card { box-sizing:border-box; width:min(640px,100%); margin:0 auto; padding:clamp(20px,4vw,34px); border:1px solid rgba(255,255,255,.14); border-radius:24px; background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.035)); box-shadow:0 25px 90px rgba(0,0,0,.38); }
+.flow-card *, .flow-card *::before, .flow-card *::after { box-sizing:border-box; }
+#profileScreen { display:flex; align-items:center; justify-content:center; }
+#profileScreen .flow-card { max-height:calc(100vh - 40px); overflow-y:auto; }
+#profileScreen .flow-topline { margin-bottom:17px; }
+#profileScreen .flow-copy { margin-bottom:18px; }
+#profileForm { display:flex; flex-direction:column; gap:15px; width:100%; }
+#profileForm > label, #profileForm > div { width:100%; min-width:0; }
+#profileForm label { min-width:0; width:100%; }
+#profileForm input { display:block; width:100%; max-width:100%; min-width:0; }
+.profile-avatar-section { width:100%; min-width:0; margin-bottom:2px; }
+.profile-avatar-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:7px; }
+.profile-avatar-heading label { display:block; }
+.profile-preview { justify-content:center; margin:8px 0 12px; }
+.profile-preview .big-avatar { width:62px;height:62px;border-radius:19px;font-size:35px; }
+.avatar-carousel { position:relative; width:100%; min-width:0; padding:0 0 5px; }
+.avatar-strip { display:flex; align-items:center; gap:12px; width:100%; min-width:0; overflow-x:auto; overflow-y:hidden; padding:13px calc(50% - 43px) 17px; scroll-padding-inline:calc(50% - 43px); scroll-snap-type:x mandatory; scroll-behavior:smooth; scrollbar-width:none; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; }
+.avatar-strip::-webkit-scrollbar { display:none; }
+.avatar-option { box-sizing:border-box; flex:0 0 86px; width:86px; height:94px; border:1px solid rgba(255,255,255,.15); border-radius:17px; background:rgba(255,255,255,.055); color:white; display:grid; place-items:center; align-content:center; gap:3px; cursor:pointer; scroll-snap-align:center; transition:transform .32s cubic-bezier(.2,.8,.2,1),border-color .25s,background .25s,opacity .25s; opacity:.62; transform:scale(.86); }
+.avatar-option .avatar-face { font-size:35px; line-height:1.2; }
+.avatar-option small { color:#b7bad0; font-size:9px; }
+.avatar-option.selected { border:2px solid #a78bfa; background:#8b5cf626; box-shadow:0 0 24px #8b5cf633; opacity:1; transform:scale(1.08); z-index:1; }
+.avatar-arrow { position:absolute; top:38px; z-index:2; width:31px;height:31px;border-radius:50%;border:1px solid #ffffff30;background:#17152be8;color:#fff;display:grid;place-items:center;cursor:pointer; }
+.avatar-arrow.prev { left:2px; }.avatar-arrow.next { right:2px; }
+.profile-name-fields { display:grid; grid-template-columns:1fr; gap:13px; width:100%; }
+@media(max-width:560px){#profileScreen{align-items:flex-start;padding-top:85px}#profileScreen .flow-card{max-height:none}.flow-card{width:100%;padding:20px 17px}.avatar-option{flex-basis:78px;width:78px;height:88px}.avatar-strip{padding-left:calc(50% - 39px);padding-right:calc(50% - 39px);scroll-padding-inline:calc(50% - 39px)}.avatar-option.selected{transform:scale(1.05)}}
+.flow-card.narrow { max-width:470px; }
+.flow-kicker { color:#b6a4ff; font-size:11px; font-weight:800; letter-spacing:2px; text-transform:uppercase; }
+.flow-card h2 { font-size:clamp(27px,5vw,38px); line-height:1.15; letter-spacing:-1.4px; margin:9px 0 9px; }
+.flow-copy { color:#adb1ca; font-size:13px; line-height:1.7; margin-bottom:22px; }
+.flow-form { display:grid; gap:13px; }
+.flow-form label { color:#d9d9ea; font-size:12px; font-weight:700; display:grid; gap:7px; }
+.flow-form input { width:100%; padding:13px 14px; color:#fff; background:rgba(5,5,20,.72); border:1px solid rgba(255,255,255,.15); border-radius:11px; outline:none; font:500 14px Inter,sans-serif; }
+.flow-form input:focus { border-color:#9b83ff; box-shadow:0 0 0 3px #9b83ff20; }
+.flow-primary,.flow-secondary { border:0; border-radius:11px; padding:13px 17px; color:#fff; font:800 13px Inter,sans-serif; cursor:pointer; }
+.flow-primary { background:linear-gradient(110deg,#7853e9,#397eea); }
+.flow-secondary { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.13); }
+.flow-links { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:17px; color:#bcb4e8; font-size:12px; }
+.flow-links button { color:#c5b6ff; background:none; border:0; font:700 12px Inter,sans-serif; cursor:pointer; }
+.flow-error { color:#ff9baf; font-size:12px; min-height:18px; }
+.avatar-strip { display:flex; gap:12px; overflow-x:auto; padding:9px 2px 18px; scroll-snap-type:x mandatory; scrollbar-color:#7764c7 #19172c; }
+.avatar-option { flex:0 0 86px; height:96px; border:1px solid rgba(255,255,255,.15); border-radius:17px; background:rgba(255,255,255,.055); color:white; display:grid; place-items:center; gap:3px; cursor:pointer; scroll-snap-align:start; transition:.2s; }
+.avatar-option .avatar-face { font-size:37px; line-height:1.2; }
+.avatar-option small { color:#b7bad0; font-size:9px; }
+.avatar-option.selected { border:2px solid #a78bfa; background:#8b5cf626; box-shadow:0 0 22px #8b5cf633; transform:translateY(-3px); }
+.profile-preview { display:flex; align-items:center; gap:13px; margin:12px 0 20px; color:#d9d9ea; font-size:12px; }
+.profile-preview .big-avatar { width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:#282344;font-size:30px;border:1px solid #a78bfa66; }
+.platform-choice { display:grid; grid-template-columns:1fr; gap:13px; margin-top:22px; }
+.platform-choice-card { display:flex; align-items:center; gap:15px; padding:17px; border:1px solid rgba(255,255,255,.13); border-radius:16px; background:rgba(255,255,255,.045); }
+.platform-choice-card img { width:35px;height:35px;object-fit:contain; }
+.platform-choice-card strong { display:block;font-size:14px; }
+.platform-choice-card span { display:block;color:#aeb2ca;font-size:11px;margin-top:3px; }
+.platform-choice-card button { margin-left:auto;white-space:nowrap; }
+.flow-topline { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:22px; }
+.flow-back { color:#c5b6ff; background:none; border:0; cursor:pointer; font:700 12px Inter,sans-serif; }
+@media(max-width:560px){header{padding:14px 5%;}.auth-actions{gap:6px}.auth-nav-btn{padding:8px 10px;font-size:11px}nav a:not(.nav-cta){display:none}.flow-screen{padding-top:82px}.avatar-option{flex-basis:76px;height:90px}}
+
+
+/* Signed-in profile sidebar and clean white account surfaces */
+.profile-sidebar[hidden] { display:none !important; }
+.profile-sidebar { position:fixed; z-index:150; left:18px; top:50%; transform:translateY(-50%); width:226px; min-height:390px; padding:25px 18px; border-radius:24px; background:#fff; color:#17152a; border:1px solid rgba(255,255,255,.9); box-shadow:0 0 0 1px rgba(142,105,255,.22),0 0 32px rgba(130,91,255,.32),0 18px 55px rgba(0,0,0,.35); text-align:center; }
+.sidebar-brand { font-size:15px; font-weight:900; letter-spacing:-.5px; margin-bottom:27px; color:#17152a; }
+.sidebar-brand span { color:#7452e8; }
+.sidebar-user-avatar { width:78px;height:78px;margin:0 auto 12px;border-radius:24px;display:grid;place-items:center;background:#f2edff;border:2px solid #b59cff;box-shadow:0 0 24px rgba(137,99,255,.28);font-size:43px; }
+.profile-sidebar h3 { color:#17152a;font-size:17px;line-height:1.3;font-weight:850;overflow-wrap:anywhere; }
+.profile-sidebar p { color:#77738a;font-size:12px;margin-top:4px;overflow-wrap:anywhere; }
+.sidebar-divider { height:1px;background:#ece9f4;margin:23px 0 15px; }
+.sidebar-action { width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:8px;border:1px solid #ebe7f5;border-radius:12px;background:#fff;color:#26213a;font:700 13px Inter,sans-serif;text-align:left;cursor:pointer;transition:.2s; }
+.sidebar-action span { font-size:17px;color:#7656e9; }
+.sidebar-action:hover { border-color:#a58bff;box-shadow:0 0 18px rgba(130,91,255,.18);transform:translateY(-1px); }
+.sidebar-action.logout { color:#c33b54; }
+.sidebar-action.logout span { color:#c33b54; }
+body.user-logged-in header { left:260px;width:calc(100% - 260px); }
+body.user-logged-in main, body.user-logged-in footer { margin-left:260px; }
+body.user-logged-in .flow-screen { left:260px; }
+.flow-card { background:#fff !important;color:#17152a !important;border:1px solid #fff !important;box-shadow:0 0 0 1px rgba(143,110,255,.2),0 0 36px rgba(133,97,255,.22),0 22px 70px rgba(0,0,0,.35) !important; }
+.flow-card h2 { color:#17152a; }
+.flow-copy { color:#69677b !important; }
+.flow-form label { color:#353148 !important; }
+.flow-form input { color:#17152a !important;background:#f8f7fc !important;border:1px solid #e5e1ef !important; }
+.flow-form input::placeholder { color:#9691a5; }
+.flow-kicker { color:#7656df !important; }
+.flow-links { color:#77738a !important; }
+.flow-links button,.flow-back { color:#7656df !important; }
+.flow-primary { background:linear-gradient(110deg,#8056ed,#477fe9) !important;box-shadow:0 0 22px rgba(120,83,233,.24); }
+.forgot-row { display:flex;justify-content:flex-end;margin-top:-5px; }
+.forgot-row button { border:0;background:none;color:#7656df;font:700 12px Inter,sans-serif;cursor:pointer;padding:2px 0; }
+@media(max-width:760px){.profile-sidebar{left:8px;width:174px;min-height:350px;padding:18px 12px;border-radius:19px}.sidebar-brand{font-size:13px;margin-bottom:20px}.sidebar-user-avatar{width:64px;height:64px;font-size:35px;border-radius:20px}.profile-sidebar h3{font-size:14px}.sidebar-action{padding:10px;font-size:12px}body.user-logged-in header{left:194px;width:calc(100% - 194px)}body.user-logged-in main,body.user-logged-in footer{margin-left:194px}body.user-logged-in .flow-screen{left:194px;padding-left:10px;padding-right:10px}}
+@media(max-width:480px){.profile-sidebar{left:6px;width:138px;min-height:320px;padding:14px 8px}.sidebar-brand{font-size:11px}.sidebar-user-avatar{width:54px;height:54px;font-size:30px}.profile-sidebar h3{font-size:12px}.profile-sidebar p{font-size:10px}.sidebar-action{gap:7px;padding:9px 7px;font-size:10px}body.user-logged-in header{left:150px;width:calc(100% - 150px)}body.user-logged-in main,body.user-logged-in footer{margin-left:150px}body.user-logged-in .flow-screen{left:150px}}
+
+</style>
+</head>
+
+<body>
+
+<div class="ambient one"></div>
+<div class="ambient two"></div>
+
+<aside class="profile-sidebar" id="profileSidebar" hidden aria-label="Your account menu">
+  <div class="sidebar-brand">Social<span>Assistant</span></div>
+  <div class="sidebar-user-avatar" id="sidebarAvatar">🙂</div>
+  <h3 id="sidebarName">Your Name</h3>
+  <p id="sidebarUsername">@username</p>
+  <div class="sidebar-divider"></div>
+  <button type="button" class="sidebar-action" onclick="openProfileSettings()"><span>⚙</span> Settings</button>
+  <button type="button" class="sidebar-action logout" onclick="signOutUser()"><span>↪</span> Logout</button>
+</aside>
+
+<header>
+    <a href="#" class="logo">Social<span>Assistant</span></a>
+
+    <nav>
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+        <a href="#contact" class="nav-cta">Contact</a>
+        <div class="auth-actions" id="authActions">
+            <button class="auth-nav-btn" type="button" onclick="openAuth('login')">Login</button>
+            <button class="auth-nav-btn primary" type="button" onclick="openAuth('signup')">Sign Up</button>
+        </div>
+
+    </nav>
+</header>
+
+<main>
+
+<section class="hero">
+    <div class="tag">A smarter social experience</div>
+
+    <h1>
+        Your Social World,<br>
+        <span class="gradient">Simplified.</span>
+    </h1>
+
+    <p>
+        Bring your social media presence into one simple,
+        modern and easy-to-use experience.
+        Everything you need, in one place.
+    </p>
+
+    <div class="hero-actions">
+        <a href="#features" class="button">Explore Platforms &nbsp; →</a>
+        <a href="#about" class="button secondary">Discover More</a>
+    </div>
+
+    <div class="platform-strip">
+        <span>
+            <img src="https://cdn.simpleicons.org/instagram/E4405F" alt="">
+            Instagram
+        </span>
+        <span>
+            <img src="https://cdn.simpleicons.org/facebook/1877F2" alt="">
+            Facebook
+        </span>
+        <span>
+            <img src="https://cdn.simpleicons.org/youtube/FF0000" alt="">
+            YouTube
+        </span>
+    </div>
+</section>
+
+<section id="features">
+    <div class="section-heading reveal">
+        <div class="eyebrow">Your platforms</div>
+        <h2 class="section-title">
+            One Place. <span class="gradient">Multiple Platforms.</span>
+        </h2>
+        <p class="section-description">
+            A dedicated space for understanding your social media
+            presence across the platforms that matter.
+        </p>
+    </div>
+
+    <div class="cards">
+
+        <div class="card instagram reveal">
+            <div class="icon">
+                <img src="https://cdn.simpleicons.org/instagram/E4405F" alt="Instagram logo">
+            </div>
+            <h3>Instagram</h3>
+            <p>
+                Explore your Instagram presence and available
+                public account insights.
+            </p>
+            <div class="card-label">INSTAGRAM EXPERIENCE ↗</div>
+        </div>
+
+        <div class="card facebook reveal">
+            <div class="icon">
+                <img src="https://cdn.simpleicons.org/facebook/1877F2" alt="Facebook logo">
+            </div>
+            <h3>Facebook</h3>
+            <p>
+                A dedicated space for Facebook account insights
+                and publicly available information.
+            </p>
+            <div class="card-label">FACEBOOK EXPERIENCE ↗</div>
+        </div>
+
+        <div class="card youtube reveal">
+            <div class="icon">
+                <img src="https://cdn.simpleicons.org/youtube/FF0000" alt="YouTube logo">
+            </div>
+            <h3>YouTube</h3>
+            <p>
+                Explore available YouTube channel information
+                and channel statistics.
+            </p>
+            <button class="youtube-connect-button" id="connectYouTubeButton" type="button" onclick="connectYouTube()">
+                <span aria-hidden="true">▶</span> Connect YouTube
+            </button>
+            <p class="youtube-status" id="youtubeStatus" role="status" aria-live="polite">
+                Connect your Google account to view your YouTube channel details.
+            </p>
+            <div class="youtube-channel" id="youtubeChannel" hidden></div>
+            <div class="card-label">YOUTUBE EXPERIENCE ↗</div>
+        </div>
+
+    </div>
+</section>
+
+
+<section class="youtube-dashboard" id="youtubeDashboard" hidden>
+  <div class="dashboard-shell">
+    <div class="dashboard-top">
+      <div><div class="dashboard-kicker">Social Assistant · YouTube</div><h2 class="dashboard-title">Your channel <span class="gradient">overview.</span></h2><p class="dashboard-subtitle">A live snapshot of the channel connected to this browser session.</p></div>
+      <div class="channel-profile"><img class="channel-avatar" id="channelAvatar" alt="YouTube channel profile picture"><div><div class="channel-name" id="channelName">Your channel</div><div class="channel-handle" id="channelHandle">YouTube channel</div></div></div>
+    </div>
+    <div id="dashboardConnectPrompt" class="dashboard-panel" style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap">
+      <div><h3 style="margin:0 0 6px">Connect your YouTube channel</h3><p class="dashboard-status" style="margin:0">Connect YouTube to load your channel profile, subscribers, views and videos here.</p></div>
+      <button class="youtube-connect-button" type="button" onclick="connectYouTube()">Connect YouTube</button>
+    </div>
+    <div class="dashboard-grid">
+      <article class="metric-card"><div class="metric-label">Total subscribers</div><div class="metric-value" id="metricSubscribers">—</div><div class="metric-note">Current channel count · may be rounded by YouTube</div></article>
+      <article class="metric-card"><div class="metric-label">Total channel views</div><div class="metric-value" id="metricViews">—</div><div class="metric-note">Lifetime views reported by YouTube</div></article>
+      <article class="metric-card"><div class="metric-label">Published videos</div><div class="metric-value" id="metricVideos">—</div><div class="metric-note">Total public videos reported by YouTube</div></article>
+    </div>
+    <div class="dashboard-lower">
+      <article class="dashboard-panel"><div class="panel-heading"><h3>Subscriber growth tracker</h3><span>Historical record</span></div><div class="growth-empty" id="growthNotice">A snapshot is saved each time you connect and refresh your YouTube channel. Growth comparisons will appear after multiple snapshots have been collected. YouTube does not provide a complete historical daily subscriber series through this standard endpoint.</div><p class="dashboard-status" id="channelDescription"></p></article>
+      <article class="dashboard-panel"><div class="panel-heading"><h3>Recent uploads</h3><span>Latest videos</span></div><div class="video-list" id="recentVideos"><p class="dashboard-status">Loading your recent videos…</p></div></article>
+    </div>
+    <p class="dashboard-status" id="dashboardUpdated">Data fetched directly from YouTube. Refresh the page and reconnect to update.</p>
+  </div>
+</section>
+
+<section class="about" id="about">
+    <div class="section-heading reveal">
+        <div class="eyebrow">Our vision</div>
+        <h2 class="section-title">Meet Social Assistant.</h2>
+        <p class="section-description">
+            Making social media information easier to understand
+            through a clean, modern and user-friendly experience.
+        </p>
+    </div>
+
+    <div class="about-panel reveal">
+        <div class="about-mark">
+            Social<br>Assistant.
+        </div>
+
+        <p>
+            Social Assistant is being built to give users a
+            convenient place to explore their social media
+            presence. Our vision is to make useful account
+            insights easier to access and understand, with a
+            simple experience across supported platforms.
+        </p>
+    </div>
+
+    <div class="notice reveal">
+        <strong>Privacy matters.</strong>
+        <p>
+            Social Assistant is designed around publicly available
+            social media information and account access authorized
+            by the user. We do not intend to access private messages
+            or private information. Actual features depend on
+            platform permissions and available APIs.
+        </p>
+    </div>
+</section>
+
+<section class="cta" id="contact">
+    <div class="cta-panel reveal">
+        <div class="eyebrow">Social Assistant</div>
+        <h2>Your social world,<br><span class="gradient">one step simpler.</span></h2>
+        <p>
+            Follow the journey as we build a smarter way
+            to explore your social media presence.
+        </p>
+        <a href="#features" class="button">Explore Platforms &nbsp; →</a>
+    </div>
+</section>
+
+
+<!-- Login / signup -->
+<section class="flow-screen" id="authScreen" hidden aria-modal="true" role="dialog">
+  <div class="flow-card narrow">
+    <div class="flow-topline"><span class="flow-kicker">Social Assistant account</span><button class="flow-back" type="button" onclick="closeFlows()">Close ✕</button></div>
+    <h2 id="authTitle">Welcome back.</h2>
+    <p class="flow-copy" id="authDescription">Log in to continue to your personal dashboard.</p>
+    <form class="flow-form" id="authForm">
+      <label>Email address<input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+      <label>Password<input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></label>
+      <div class="forgot-row"><button type="button" id="forgotPasswordButton" onclick="resetPassword()">Forgot password?</button></div>
+      <p class="flow-error" id="authError" role="alert"></p>
+      <button class="flow-primary" id="authSubmit" type="submit">Login</button>
+    </form>
+    <div class="flow-links"><span id="authSwitchText">New to Social Assistant?</span><button type="button" id="authSwitch" onclick="switchAuthMode()">Create an account</button></div>
+  </div>
+</section>
+
+<!-- Profile setup -->
+<section class="flow-screen" id="profileScreen" hidden>
+  <div class="flow-card">
+    <div class="flow-topline"><span class="flow-kicker">Step 1 · Your profile</span><span class="flow-kicker">Personal setup</span></div>
+    <h2>Let's set up your profile.</h2>
+    <p class="flow-copy">Choose how you appear in Social Assistant. Your profile is saved privately to your account.</p>
+    <form class="flow-form" id="profileForm">
+      <div class="profile-avatar-section">
+        <div class="profile-avatar-heading"><label>Choose your profile avatar</label><span class="flow-kicker">Swipe to explore</span></div>
+        <div class="profile-preview"><span class="big-avatar" id="avatarPreview">🦊</span><span id="avatarPreviewText">Your selected profile avatar</span></div>
+        <div class="avatar-carousel">
+          <button class="avatar-arrow prev" type="button" aria-label="Previous avatar" onclick="moveAvatar(-1)">‹</button>
+          <div class="avatar-strip" id="avatarStrip" aria-label="Avatar choices"></div>
+          <button class="avatar-arrow next" type="button" aria-label="Next avatar" onclick="moveAvatar(1)">›</button>
+        </div>
+      </div>
+      <div class="profile-name-fields">
+        <label>First Name<input id="firstName" type="text" maxlength="40" autocomplete="given-name" required placeholder="First name"></label>
+        <label>Last Name <span style="color:#969ab5;font-weight:500">(optional)</span><input id="lastName" type="text" maxlength="40" autocomplete="family-name" placeholder="Last name"></label>
+        <label>Username<input id="profileUsername" type="text" maxlength="24" autocomplete="username" required pattern="[A-Za-z0-9_]{3,24}" placeholder="e.g. nitin_creator"><small style="color:#9298b6;font-weight:500">3–24 characters · letters, numbers and underscore</small></label>
+      </div>
+      <p class="flow-error" id="profileError" role="alert"></p>
+      <button class="flow-primary" type="submit">Save Profile & Continue →</button>
+    </form>
+  </div>
+</section>
+
+<!-- Choose the next step -->
+<section class="flow-screen" id="platformScreen" hidden>
+  <div class="flow-card">
+    <div class="flow-topline"><span class="flow-kicker">Step 2 · Connect a platform</span><button class="flow-back" type="button" onclick="signOutUser()">Logout</button></div>
+    <h2 id="platformWelcome">Your profile is ready.</h2>
+    <p class="flow-copy">Choose YouTube to connect your channel and open your Social Assistant dashboard. Instagram and Facebook are being left unchanged for now.</p>
+    <div class="platform-choice">
+      <div class="platform-choice-card">
+        <img src="https://cdn.simpleicons.org/youtube/FF0000" alt="YouTube">
+        <div><strong>YouTube</strong><span>Connect your channel and view its available statistics.</span></div>
+        <button class="youtube-connect-button" type="button" onclick="connectYouTube()">Connect</button>
+      </div>
+    </div>
+    <p class="flow-error" id="platformError" role="status"></p>
+    <div class="flow-links"><span>You can connect your channel later.</span><button type="button" onclick="openMainDashboard()">Open Main Dashboard</button></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+    <div class="footer-logo">Social<span>Assistant</span></div>
+    <p>© 2026 Social Assistant. All rights reserved.</p>
+
+    <p style="margin-top:14px">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+    </p>
+
+    <p style="margin-top:14px">
+        Built with care for a smarter social experience.
+    </p>
+</footer>
+
+<script>
+
+// Firebase account and profile setup. Keep this web config aligned with your Firebase project.
+const firebaseConfig = {
+  apiKey: "AIzaSyD_UOnahSUSDo4UBdu5azXFU_tr1yT5y24",
+  authDomain: "socialassistant-fa2d6.firebaseapp.com",
+  projectId: "socialassistant-fa2d6",
+  storageBucket: "socialassistant-fa2d6.firebasestorage.app",
+  messagingSenderId: "168655072633",
+  appId: "1:168655072633:web:c14b8ee02d0f11d72e13a8",
+  measurementId: "G-V4SZ5NF7RM"
+};
+
+let firebaseReady = false;
+let auth = null;
+let db = null;
+let currentUser = null;
+let currentProfile = null;
+let authMode = "login";
+let selectedAvatar = "🦊";
+
+const avatarChoices = [
+  ["🦊","Fox"],["🐺","Wolf"],["🦁","Lion"],["🐯","Tiger"],["🐼","Panda"],
+  ["🦅","Eagle"],["🐉","Dragon"],["🛡️","Guardian"],["⚔️","Warrior"],["🧙","Mage"],
+  ["🥷","Ninja"],["🤖","Cyber"],["🧑‍🚀","Explorer"],["🧑‍🎤","Artist"],["🧑‍💻","Creator"],
+  ["🧔","Classic"],["👩‍🚀","Cosmic"],["🧝","Elf"],["🦸","Hero"],["🧛","Shadow"],
+  ["🐻","Bear"],["🦉","Owl"],["🐬","Dolphin"],["🦋","Butterfly"]
+];
+
+function initFirebaseAccount() {
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.firestore();
+    firebaseReady = true;
+    auth.onAuthStateChanged(async user => {
+      currentUser = user || null;
+      updateHeaderAccount();
+      if (!user) return;
+      try {
+        const snap = await db.collection("users").doc(user.uid).get();
+        if (snap.exists && snap.data()?.profileComplete) {
+          currentProfile = snap.data().profile || {};
+          updateHeaderAccount();
+          showPlatformScreen();
+        } else {
+          showProfileScreen(snap.exists ? (snap.data().profile || {}) : {});
+        }
+      } catch (err) {
+        console.error("Could not load user profile:", err);
+        showProfileScreen({});
+        document.getElementById("profileError").textContent = "Profile could not be loaded. Please check Firestore is enabled and your rules allow this signed-in user.";
+      }
+    });
+  } catch (err) {
+    console.error("Firebase initialization failed:", err);
+    const error = document.getElementById("authError");
+    if (error) error.textContent = "Firebase setup error: " + err.message;
+  }
+}
+
+function updateHeaderAccount() {
+  const actions = document.getElementById("authActions");
+  const sidebar = document.getElementById("profileSidebar");
+  if (actions) actions.hidden = !!currentUser;
+  const hasProfile = !!(currentUser && currentProfile && currentProfile.username);
+  if (sidebar) sidebar.hidden = !hasProfile;
+  document.body.classList.toggle("user-logged-in", hasProfile);
+  if (hasProfile) {
+    document.getElementById("sidebarAvatar").textContent = currentProfile.avatar || "🙂";
+    document.getElementById("sidebarName").textContent = [currentProfile.firstName,currentProfile.lastName].filter(Boolean).join(" ") || "Social Assistant User";
+    document.getElementById("sidebarUsername").textContent = "@" + currentProfile.username;
+  }
+}
+
+function openProfileSettings() {
+  if (!currentUser) { openAuth("login"); return; }
+  showProfileScreen(currentProfile || {});
+}
+
+async function resetPassword() {
+  const email = document.getElementById("authEmail").value.trim();
+  const error = document.getElementById("authError");
+  error.textContent = "";
+  if (!email) { error.textContent = "Enter your email address first, then tap Forgot password."; document.getElementById("authEmail").focus(); return; }
+  if (!firebaseReady || !auth) { error.textContent = "Firebase is not ready. Please refresh and try again."; return; }
+  const button = document.getElementById("forgotPasswordButton");
+  button.disabled = true;
+  try {
+    await auth.sendPasswordResetEmail(email);
+    error.style.color = "#16834a";
+    error.textContent = "Password reset email sent. Check your inbox and spam folder.";
+  } catch (err) {
+    error.style.color = "#c33b54";
+    const messages = {"auth/invalid-email":"Please enter a valid email address.","auth/user-not-found":"No account found for this email address.","auth/too-many-requests":"Too many attempts. Please wait and try again."};
+    error.textContent = messages[err.code] || err.message;
+  } finally { button.disabled = false; }
+}
+
+function openAuth(mode) {
+  authMode = mode || "login";
+  renderAuthMode();
+  document.getElementById("authScreen").hidden = false;
+}
+function closeFlows() {
+  ["authScreen","profileScreen","platformScreen"].forEach(id => document.getElementById(id).hidden = true);
+}
+function renderAuthMode() {
+  const signup = authMode === "signup";
+  document.getElementById("authTitle").textContent = signup ? "Create your account." : "Welcome back.";
+  document.getElementById("authDescription").textContent = signup ? "Create your Social Assistant account to set up your profile." : "Log in to continue to your personal dashboard.";
+  document.getElementById("authSubmit").textContent = signup ? "Create Account" : "Login";
+  document.getElementById("authPassword").autocomplete = signup ? "new-password" : "current-password";
+  document.getElementById("forgotPasswordButton").hidden = signup;
+  document.getElementById("authError").style.color = "";
+  document.getElementById("authSwitchText").textContent = signup ? "Already have an account?" : "New to Social Assistant?";
+  document.getElementById("authSwitch").textContent = signup ? "Login" : "Create an account";
+  document.getElementById("authError").textContent = "";
+}
+function switchAuthMode() {
+  authMode = authMode === "login" ? "signup" : "login";
+  renderAuthMode();
+}
+function showProfileScreen(profile) {
+  currentProfile = profile || {};
+  closeFlows();
+  document.getElementById("firstName").value = currentProfile.firstName || "";
+  document.getElementById("lastName").value = currentProfile.lastName || "";
+  document.getElementById("profileUsername").value = currentProfile.username || "";
+  selectedAvatar = currentProfile.avatar || "🦊";
+  renderAvatarChoices();
+  document.getElementById("profileScreen").hidden = false;
+  document.getElementById("profileError").textContent = "";
+}
+function renderAvatarChoices(shouldCenter = true) {
+  const strip = document.getElementById("avatarStrip");
+  strip.textContent = "";
+  avatarChoices.forEach(([emoji,label]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "avatar-option" + (emoji === selectedAvatar ? " selected" : "");
+    button.dataset.avatar = emoji;
+    button.setAttribute("aria-pressed", emoji === selectedAvatar ? "true" : "false");
+    const face = document.createElement("span"); face.className = "avatar-face"; face.textContent = emoji;
+    const caption = document.createElement("small"); caption.textContent = label;
+    button.append(face,caption);
+    button.addEventListener("click", () => selectAvatar(emoji, true));
+    strip.appendChild(button);
+  });
+  updateAvatarPreview();
+  if (shouldCenter) requestAnimationFrame(() => centerSelectedAvatar("smooth"));
+}
+function updateAvatarPreview() {
+  const selected = avatarChoices.find(item => item[0] === selectedAvatar);
+  document.getElementById("avatarPreview").textContent = selectedAvatar;
+  document.getElementById("avatarPreviewText").textContent = (selected ? selected[1] : "Avatar") + " selected";
+}
+function centerSelectedAvatar(behavior = "smooth") {
+  const strip = document.getElementById("avatarStrip");
+  const active = strip?.querySelector(".avatar-option.selected");
+  if (active) active.scrollIntoView({behavior,block:"nearest",inline:"center"});
+}
+function selectAvatar(emoji, animate = true) {
+  selectedAvatar = emoji;
+  document.querySelectorAll("#avatarStrip .avatar-option").forEach(button => {
+    const active = button.dataset.avatar === emoji;
+    button.classList.toggle("selected", active);
+    button.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  updateAvatarPreview();
+  if (animate) centerSelectedAvatar("smooth");
+}
+function moveAvatar(direction) {
+  const index = avatarChoices.findIndex(item => item[0] === selectedAvatar);
+  const next = Math.max(0, Math.min(avatarChoices.length - 1, index + direction));
+  selectAvatar(avatarChoices[next][0], true);
+}
+function syncAvatarFromSwipe() {
+  const strip = document.getElementById("avatarStrip");
+  if (!strip) return;
+  const center = strip.getBoundingClientRect().left + strip.clientWidth / 2;
+  let closest = null, distance = Infinity;
+  strip.querySelectorAll(".avatar-option").forEach(button => {
+    const rect = button.getBoundingClientRect();
+    const d = Math.abs((rect.left + rect.width / 2) - center);
+    if (d < distance) { distance = d; closest = button; }
+  });
+  if (closest && closest.dataset.avatar) {
+    selectedAvatar = closest.dataset.avatar;
+    strip.querySelectorAll(".avatar-option").forEach(button => {
+      const active = button === closest;
+      button.classList.toggle("selected", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    updateAvatarPreview();
+  }
+}
+
+function showPlatformScreen() {
+  if (!currentUser) { openAuth("login"); return; }
+  closeFlows();
+  const name = currentProfile?.firstName || "there";
+  document.getElementById("platformWelcome").textContent = "You're all set, " + name + ".";
+  document.getElementById("platformScreen").hidden = false;
+  updateHeaderAccount();
+}
+function goToYouTubeDashboard() {
+  closeFlows();
+  const section = document.getElementById("youtubeDashboard");
+  section.hidden = false;
+  document.body.classList.add("dashboard-mode");
+  section.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function openMainDashboard() {
+  if (!currentUser) { openAuth("login"); return; }
+  goToYouTubeDashboard();
+}
+async function signOutUser() {
+  if (!auth) return;
+  try {
+    await auth.signOut();
+    currentUser = null; currentProfile = null;
+    updateHeaderAccount();
+    closeFlows();
+    document.getElementById("youtubeDashboard").hidden = true;
+    const connectPrompt = document.getElementById("dashboardConnectPrompt");
+    if (connectPrompt) connectPrompt.hidden = false;
+    document.body.classList.remove("dashboard-mode");
+    updateHeaderAccount();
+    window.scrollTo({top:0,behavior:"smooth"});
+  } catch (err) { alert("Could not log out: " + err.message); }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initFirebaseAccount();
+
+  const avatarStrip = document.getElementById("avatarStrip");
+  if (avatarStrip) {
+    let swipeTimer = null;
+    avatarStrip.addEventListener("scroll", () => {
+      clearTimeout(swipeTimer);
+      swipeTimer = setTimeout(syncAvatarFromSwipe, 120);
+    }, {passive:true});
+  }
+
+  document.getElementById("authForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    const error = document.getElementById("authError");
+    const submit = document.getElementById("authSubmit");
+    error.textContent = "";
+    if (!firebaseReady) { error.textContent = "Firebase is not ready. Refresh the page and check the Firebase configuration."; return; }
+    submit.disabled = true;
+    try {
+      if (authMode === "signup") await auth.createUserWithEmailAndPassword(email,password);
+      else await auth.signInWithEmailAndPassword(email,password);
+      document.getElementById("authForm").reset();
+      closeFlows();
+      // onAuthStateChanged routes to profile setup or the platform page.
+    } catch (err) {
+      const messages = {
+        "auth/email-already-in-use":"This email already has an account. Please log in.",
+        "auth/invalid-email":"Please enter a valid email address.",
+        "auth/weak-password":"Choose a password with at least 6 characters.",
+        "auth/user-not-found":"No account found for this email. Please sign up.",
+        "auth/wrong-password":"Incorrect password. Please try again.",
+        "auth/invalid-credential":"Email or password is incorrect."
+      };
+      error.textContent = messages[err.code] || err.message;
+    } finally { submit.disabled = false; }
+  });
+
+  document.getElementById("profileForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const error = document.getElementById("profileError");
+    error.textContent = "";
+    if (!currentUser || !db) { error.textContent = "Please log in again to save your profile."; return; }
+    const firstName = document.getElementById("firstName").value.trim();
+    const lastName = document.getElementById("lastName").value.trim();
+    const username = document.getElementById("profileUsername").value.trim().replace(/^@/,"");
+    if (!/^[A-Za-z0-9_]{3,24}$/.test(username)) { error.textContent = "Username must be 3–24 characters using letters, numbers or underscore."; return; }
+    const profile = { firstName, lastName, username, avatar:selectedAvatar };
+    const button = event.submitter;
+    if (button) button.disabled = true;
+    try {
+      await db.collection("users").doc(currentUser.uid).set({
+        profile,
+        profileComplete:true,
+        email:currentUser.email || null,
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+      },{merge:true});
+      currentProfile = profile;
+      updateHeaderAccount();
+      showPlatformScreen();
+    } catch (err) {
+      error.textContent = "Profile could not be saved: " + err.message + ". Check that Cloud Firestore is enabled and rules are published.";
+    } finally { if (button) button.disabled = false; }
+  });
+});
+
+// YouTube OAuth connection
+// IMPORTANT: Replace this with your Google Cloud WEB application client ID.
+const YOUTUBE_OAUTH_CLIENT_ID = "168655072633-l4uojc0s3b5a9bs4t5vbvm8uuj3h8glo.apps.googleusercontent.com";
+const YOUTUBE_READONLY_SCOPE = "https://www.googleapis.com/auth/youtube.readonly";
+
+let youtubeTokenClient = null;
+
+function setYouTubeStatus(message) {
+    const status = document.getElementById("youtubeStatus");
+    if (status) status.textContent = message;
+}
+
+function connectYouTube() {
+    if (!currentUser) {
+        openAuth("login");
+        document.getElementById("authError").textContent = "Please log in or sign up first to connect YouTube.";
+        return;
+    }
+    if (!currentProfile?.profileComplete && !currentProfile?.firstName) {
+        showProfileScreen(currentProfile || {});
+        return;
+    }
+    if (YOUTUBE_OAUTH_CLIENT_ID === "PASTE_WEB_APPLICATION_CLIENT_ID_HERE") {
+        setYouTubeStatus("Setup needed: add your Google Cloud Web OAuth Client ID in index.html first.");
+        return;
+    }
+
+    if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        setYouTubeStatus("Google sign-in is still loading. Please wait a moment and try again.");
+        return;
+    }
+
+    youtubeTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: YOUTUBE_OAUTH_CLIENT_ID,
+        scope: YOUTUBE_READONLY_SCOPE,
+        include_granted_scopes: true,
+        prompt: "select_account consent",
+        callback: async (tokenResponse) => {
+            if (tokenResponse.error || !tokenResponse.access_token) {
+                setYouTubeStatus("YouTube connection was not completed. Please try again and allow the requested permission.");
+                return;
+            }
+
+            setYouTubeStatus("Google permission received. Fetching your YouTube channel...");
+            await loadMyYouTubeChannel(tokenResponse.access_token);
+        }
+    });
+
+    youtubeTokenClient.requestAccessToken();
+}
+
+async function youtubeApi(url, accessToken) {
+    const response = await fetch(url, { headers: { Authorization: "Bearer " + accessToken } });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data?.error?.message || "YouTube API request failed.");
+    return data;
+}
+
+function formatCount(value) {
+    const number = Number(value || 0);
+    return Number.isFinite(number) ? number.toLocaleString() : "Not available";
+}
+
+async function loadMyYouTubeChannel(accessToken) {
+    const button = document.getElementById("connectYouTubeButton");
+    try {
+        if (button) button.disabled = true;
+        const data = await youtubeApi(
+            "https://youtube.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&mine=true",
+            accessToken
+        );
+        if (!data.items || data.items.length === 0) throw new Error("No YouTube channel was found for the selected Google account.");
+
+        const channel = data.items[0];
+        const snippet = channel.snippet || {};
+        const stats = channel.statistics || {};
+        const thumbs = snippet.thumbnails || {};
+        const avatar = (thumbs.high || thumbs.medium || thumbs.default || {}).url;
+        document.getElementById("channelName").textContent = snippet.title || "Your YouTube channel";
+        document.getElementById("channelHandle").textContent = snippet.customUrl || "Connected YouTube channel";
+        if (avatar) document.getElementById("channelAvatar").src = avatar;
+        document.getElementById("metricSubscribers").textContent = stats.hiddenSubscriberCount ? "Hidden" : formatCount(stats.subscriberCount);
+        document.getElementById("metricViews").textContent = formatCount(stats.viewCount);
+        document.getElementById("metricVideos").textContent = formatCount(stats.videoCount);
+        document.getElementById("channelDescription").textContent = snippet.description || "";
+        document.getElementById("youtubeDashboard").hidden = false;
+        const connectPrompt = document.getElementById("dashboardConnectPrompt");
+        if (connectPrompt) connectPrompt.hidden = true;
+        document.body.classList.add("dashboard-mode");
+        closeFlows();
+        document.getElementById("youtubeDashboard").scrollIntoView({ behavior: "smooth", block: "start" });
+        setYouTubeStatus("YouTube connected. Your dashboard is ready below.");
+        if (currentUser && db) {
+            await db.collection("users").doc(currentUser.uid).set({
+                connectedPlatforms: { youtube: { connected:true, channelId:channel.id, channelTitle:snippet.title || "" } },
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, {merge:true});
+        }
+        await saveYouTubeSnapshot({
+            channelId: channel.id,
+            channelTitle: snippet.title || "",
+            subscribers: stats.hiddenSubscriberCount ? null : Number(stats.subscriberCount || 0),
+            views: Number(stats.viewCount || 0),
+            videos: Number(stats.videoCount || 0)
+        });
+        await loadRecentUploads(channel.contentDetails?.relatedPlaylists?.uploads, accessToken);
+        document.getElementById("dashboardUpdated").textContent = "Last updated: " + new Date().toLocaleString() + " · Live data from YouTube API.";
+    } catch (error) {
+        setYouTubeStatus("Could not load channel: " + error.message);
+    } finally {
+        if (button) button.disabled = false;
+    }
+}
+
+
+async function saveYouTubeSnapshot(snapshot) {
+    if (!currentUser || !db) return;
+    try {
+        const history = db.collection("users").doc(currentUser.uid).collection("youtubeSnapshots");
+        await history.add({
+            ...snapshot,
+            capturedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        const recent = await history.orderBy("capturedAt","desc").limit(2).get();
+        if (recent.size >= 2) {
+            const newest = recent.docs[0].data();
+            const previous = recent.docs[1].data();
+            if (newest.subscribers != null && previous.subscribers != null) {
+                const change = newest.subscribers - previous.subscribers;
+                document.getElementById("growthNotice").textContent =
+                    "Since your previous saved snapshot: " +
+                    (change >= 0 ? "+" : "") + change.toLocaleString() +
+                    " subscribers. Snapshots are collected when you reconnect/refresh this dashboard; this is not a complete daily history.";
+            }
+        }
+    } catch (err) {
+        console.warn("Could not save YouTube growth snapshot:", err);
+        document.getElementById("growthNotice").textContent =
+            "Channel data loaded, but the growth snapshot could not be saved. Check your Firestore rules.";
+    }
+}
+
+async function loadRecentUploads(playlistId, accessToken) {
+    const list = document.getElementById("recentVideos");
+    if (!playlistId) { list.textContent = "Recent uploads are not available for this channel."; return; }
+    try {
+        const playlist = await youtubeApi(
+            "https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=" + encodeURIComponent(playlistId) + "&maxResults=6",
+            accessToken
+        );
+        const items = playlist.items || [];
+        if (!items.length) { list.textContent = "No recent uploads found."; return; }
+        const ids = items.map(item => item.snippet?.resourceId?.videoId).filter(Boolean);
+        const videoData = ids.length ? await youtubeApi(
+            "https://youtube.googleapis.com/youtube/v3/videos?part=statistics&id=" + ids.join(","), accessToken
+        ) : { items: [] };
+        const statsById = Object.fromEntries((videoData.items || []).map(v => [v.id, v.statistics || {}]));
+        list.textContent = "";
+        items.forEach(item => {
+            const sn = item.snippet || {};
+            const videoId = sn.resourceId?.videoId;
+            const thumb = sn.thumbnails?.medium?.url || sn.thumbnails?.default?.url || "";
+            const row = document.createElement("div"); row.className = "video-row";
+            const img = document.createElement("img"); img.src = thumb; img.alt = "Video thumbnail"; img.loading = "lazy";
+            const info = document.createElement("div");
+            const title = document.createElement("div"); title.className = "video-title"; title.textContent = sn.title || "Untitled video";
+            const meta = document.createElement("div"); meta.className = "video-meta";
+            const views = statsById[videoId]?.viewCount;
+            meta.textContent = (views != null ? formatCount(views) + " views" : "Views unavailable") + (sn.publishedAt ? " · " + new Date(sn.publishedAt).toLocaleDateString() : "");
+            info.append(title, meta); row.append(img, info); list.appendChild(row);
+        });
+    } catch (error) {
+        list.textContent = "Recent videos could not be loaded: " + error.message;
+    }
+}
+
+// Reveal sections when they enter the screen
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+        }
+    });
+}, {
+    threshold: 0.12
+});
+
+document.querySelectorAll(".reveal").forEach(element => {
+    observer.observe(element);
+});
+
+// Subtle 3D card movement on desktop
+
+const cards = document.querySelectorAll(".card");
+
+if (window.matchMedia("(pointer: fine)").matches) {
+    cards.forEach(card => {
+        card.addEventListener("mousemove", event => {
+            const rect = card.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+
+            const rotateY = ((x / rect.width) - 0.5) * 7;
+            const rotateX = ((0.5 - y / rect.height)) * 7;
+
+            card.style.transform =
+                `translateY(-8px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+
+        card.addEventListener("mouseleave", () => {
+            card.style.transform = "";
+        });
+    });
+}
+</script>
+
+</body>
+</html>
