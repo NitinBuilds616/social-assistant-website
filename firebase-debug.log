@@ -1,0 +1,42 @@
+[debug] [2026-12-09T04:28:21.235Z] ----------------------------------------------------------------------
+[debug] [2026-12-09T04:28:21.236Z] Command:       /usr/local/bin/node /Users/niteshtrivedi/.npm-global/bin/firebase deploy --only hosting
+[debug] [2026-12-09T04:28:21.236Z] CLI Version:   15.38.1
+[debug] [2026-12-09T04:28:21.236Z] Platform:      darwin
+[debug] [2026-12-09T04:28:21.236Z] Node Version:  v26.14.0
+[debug] [2026-12-09T04:28:21.236Z] Detected Agent: unknown
+[debug] [2026-12-09T04:28:21.236Z] Time:          Wed Dec 09 2026 09:58:21 GMT+0530 (India Standard Time)
+[debug] [2026-12-09T04:28:21.236Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-09T04:28:21.243Z] >>> [apiv2][query] GET https://firebase-public.firebaseio.com/cli.json [none]
+[debug] [2026-12-09T04:28:22.035Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-09T04:28:22.035Z] > authorizing via signed-in user (uazboyrnbd@gmail.com)
+[debug] [2026-12-09T04:28:22.035Z] [iam] checking project socialassistant-fa2d6 for permissions ["firebase.projects.get","firebasehosting.sites.update"]
+[debug] [2026-12-09T04:28:22.035Z] Checked if tokens are valid: false, expires at: 1796553979483
+[debug] [2026-12-09T04:28:22.035Z] Checked if tokens are valid: false, expires at: 1796553979483
+[debug] [2026-12-09T04:28:22.035Z] > refreshing access token with scopes: []
+[debug] [2026-12-09T04:28:22.036Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-12-09T04:28:22.036Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-09T04:28:32.051Z] *** [apiv2] error from fetch(https://firebase-public.firebaseio.com/cli.json, {"headers":{},"method":"GET"}): ConnectTimeoutError: Connect Timeout Error (attempted addresses: 2600:1901:0:4d00:::443, 34.120.206.254:443, 35.190.39.113:443, 35.201.97.85:443, 34.120.160.131:443, timeout: 10000ms)
+[warn] ⚠  Unable to fetch the CLI MOTD and remote config. This is not a fatal error, but may indicate an issue with your network connection. 
+[debug] [2026-12-09T04:28:32.053Z] Failed to fetch MOTD FirebaseError: Failed to make request to https://firebase-public.firebaseio.com/cli.json
+[debug] [2026-12-09T04:28:32.053Z] *** [apiv2] error from fetch(https://www.googleapis.com/oauth2/v3/token, {"headers":{},"method":"POST","body":"[omitted]"}): ConnectTimeoutError: Connect Timeout Error (attempted addresses: 2001:4860:4847:400:::443, 172.217.115.4:443, 2001:4860:4840:400:::443, 172.217.118.4:443, 2001:4860:4845:400:::443, 172.217.116.4:443, 2001:4860:4841:400:::443, 172.217.117.4:443, 2001:4860:4846:400:::443, 172.217.113.4:443, 2001:4860:4843:400:::443, 172.217.112.4:443, 2001:4860:4844:400:::443, 172.217.114.4:443, 2001:4860:4842:400:::443, 172.217.119.4:443, timeout: 10000ms)
+[error] Authentication Error: Your credentials are no longer valid. Please run firebase login --reauth
+
+For CI servers and headless environments, generate a new token with firebase login:ci
+[debug] [2026-12-09T04:28:32.054Z] [iam] error while checking permissions, command may fail: Authentication Error: Your credentials are no longer valid. Please run firebase login --reauth
+
+For CI servers and headless environments, generate a new token with firebase login:ci
+[debug] [2026-12-09T04:28:32.055Z] Checked if tokens are valid: false, expires at: 1796553979483
+[debug] [2026-12-09T04:28:32.055Z] Checked if tokens are valid: false, expires at: 1796553979483
+[debug] [2026-12-09T04:28:32.055Z] > refreshing access token with scopes: []
+[debug] [2026-12-09T04:28:32.055Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-12-09T04:28:32.056Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-09T04:28:42.560Z] *** [apiv2] error from fetch(https://www.googleapis.com/oauth2/v3/token, {"headers":{},"method":"POST","body":"[omitted]"}): ConnectTimeoutError: Connect Timeout Error (attempted addresses: 2001:4860:4847:400:::443, 172.217.115.4:443, 2001:4860:4840:400:::443, 172.217.118.4:443, 2001:4860:4845:400:::443, 172.217.116.4:443, 2001:4860:4841:400:::443, 172.217.117.4:443, 2001:4860:4846:400:::443, 172.217.113.4:443, 2001:4860:4843:400:::443, 172.217.112.4:443, 2001:4860:4844:400:::443, 172.217.114.4:443, 2001:4860:4842:400:::443, 172.217.119.4:443, timeout: 10000ms)
+[error] Authentication Error: Your credentials are no longer valid. Please run firebase login --reauth
+
+For CI servers and headless environments, generate a new token with firebase login:ci
+[debug] [2026-12-09T04:28:42.561Z] Authentication Error: Your credentials are no longer valid. Please run firebase login --reauth
+
+For CI servers and headless environments, generate a new token with firebase login:ci
+[error] 
+[error] Error: Assertion failed: resolving hosting target of a site with no site name or target name. This should have caused an error earlier
